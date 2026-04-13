@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rooms · 12 Acropolis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:#f5f5f7;}
+body{font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;color:#1a1a1a;font-size:15px;}
+::-webkit-scrollbar{display:none;}
+
+.app{height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:430px;margin:0 auto;}
+
+/* HEADER */
+.hdr{background:#fff;padding:env(safe-area-inset-top,12px) 16px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);flex-shrink:0;}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#1a1a1a;}
+.hdr-right{display:flex;gap:8px;align-items:center;}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:300;}
+.add-btn{background:#1a1a1a;color:#fff;}
+.lang-btn{background:#f2f2f7;color:#1a1a1a;font-size:12px;font-weight:600;border-radius:10px;width:auto;padding:0 10px;}
+
+/* SCROLL */
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(80px + env(safe-area-inset-bottom,0px));}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:0.5px solid rgba(0,0,0,0.1);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:10;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 0;}
+.bnav-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.bnav-icon svg{width:18px;height:18px;stroke-width:1.8;fill:none;stroke:#8e8e93;transition:stroke 0.15s;}
+.bnav-item.active .bnav-icon{background:#1a1a1a;}
+.bnav-item.active .bnav-icon svg{stroke:#fff;}
+.bnav-label{font-size:10px;font-weight:500;color:#8e8e93;letter-spacing:0.1px;}
+.bnav-item.active .bnav-label{color:#1a1a1a;}
+
+/* CARDS */
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:10px;}
+.card-sm{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;}
+
+/* STAT STRIP */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;}
+.stat-n{font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.5px;}
+.stat-l{font-size:9px;font-weight:500;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+
+/* ROOM CARD */
+.room-card{background:#fff;border-radius:18px;padding:0;margin-bottom:10px;overflow:hidden;}
+.room-card-bar{height:3px;width:100%;}
+.room-card-inner{padding:14px 16px;}
+.room-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.room-name{font-size:17px;font-weight:700;color:#1a1a1a;letter-spacing:-0.3px;}
+.room-sub{font-size:12px;color:#8e8e93;margin-top:2px;}
+.chips{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.chip-black{background:#1a1a1a;color:#fff;}
+.chip-green{background:#e8f8ed;color:#1a7a3a;}
+.chip-gray{background:#f2f2f7;color:#636366;}
+.chip-red{background:#fff0ef;color:#c0392b;}
+.chip-blue{background:#e8f2ff;color:#1a5abf;}
+.chip-amber{background:#fef3e2;color:#9a5500;}
+
+/* GUEST BOX */
+.guest-box{background:#f5f5f7;border-radius:12px;padding:12px;}
+.guest-name{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:8px;}
+.guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.gf-label{font-size:10px;color:#8e8e93;margin-bottom:1px;}
+.gf-val{font-size:13px;font-weight:500;color:#1a1a1a;}
+.gf-val.money{color:#1a7a3a;}
+.gf-val.warn{color:#b05000;}
+
+/* NOTE */
+.note-tag{margin-top:8px;font-size:12px;color:#636366;font-style:italic;padding:7px 10px;background:#f5f5f7;border-radius:10px;}
+.overdue-tag{margin-top:6px;background:#fff0ef;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;color:#c0392b;}
+
+/* FREE CARD ROW */
+.free-row{display:flex;justify-content:space-between;align-items:center;}
+.free-next{font-size:12px;color:#8e8e93;flex:1;margin-right:8px;}
+.free-next span{color:#1a1a1a;font-weight:500;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;transition:opacity 0.15s;}
+.btn:active{opacity:0.7;}
+.btn-black{background:#1a1a1a;color:#fff;}
+.btn-light{background:#f2f2f7;color:#1a1a1a;}
+.btn-green{background:#e8f8ed;color:#1a7a3a;}
+.btn-red{background:#fff0ef;color:#c0392b;}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:10px;}
+.btn-row{display:flex;gap:8px;margin-top:12px;}
+
+/* SECTION LABEL */
+.sec-label{font-size:11px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+
+/* FIELD ROWS */
+.frow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);}
+.frow:last-child{border-bottom:none;}
+.fl{font-size:13px;color:#8e8e93;}
+.fv{font-size:13px;font-weight:500;color:#1a1a1a;text-align:right;}
+.fv.money{color:#1a7a3a;}
+.fv.warn{color:#b05000;}
+
+/* FORM */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
+.input{width:100%;background:#f5f5f7;border:none;color:#1a1a1a;padding:11px 13px;border-radius:12px;font-size:15px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;}
+.input:focus{background:#ebebf0;}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+select.input{cursor:pointer;}
+textarea.input{resize:none;}
+.divider{height:0.5px;background:rgba(0,0,0,0.08);margin:14px 0;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:50;display:flex;align-items:flex-end;}
+.modal{background:#f5f5f7;border-radius:24px 24px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));}
+.modal-handle{width:36px;height:4px;background:#d1d1d6;border-radius:2px;margin:8px auto 16px;}
+.modal-title{font-size:19px;font-weight:700;color:#1a1a1a;letter-spacing:-0.3px;margin-bottom:16px;}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-input{padding-left:36px!important;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8e8e93;font-size:15px;pointer-events:none;}
+
+/* BOOKING CARD */
+.bcard{background:#fff;border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;}
+.bcard:active{opacity:0.7;}
+.bcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.bcard-name{font-size:15px;font-weight:600;color:#1a1a1a;}
+.bcard-meta{font-size:12px;color:#8e8e93;margin-top:2px;}
+.bcard-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.bcard-total{font-size:13px;font-weight:600;color:#1a7a3a;}
+.bcard-pending{font-size:12px;color:#b05000;margin-left:8px;}
+
+/* FILTER PILLS */
+.filter-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;}
+.filter-row::-webkit-scrollbar{display:none;}
+.fpill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border:none;font-family:inherit;}
+.fpill-active{background:#1a1a1a;color:#fff;}
+.fpill-inactive{background:#f2f2f7;color:#636366;}
+
+/* CALENDAR */
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+
+/* PRICING */
+.pricing-result{background:#fff;border-radius:18px;overflow:hidden;margin-top:12px;}
+.pr-header{padding:14px 16px 10px;border-bottom:0.5px solid rgba(0,0,0,0.06);}
+.pr-compare{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.pr-col{padding:14px 16px;}
+.pr-col:first-child{border-right:0.5px solid rgba(0,0,0,0.06);}
+.pr-col-label{font-size:10px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.pr-net{font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#1a1a1a;}
+.pr-net.better{color:#1a7a3a;}
+.pr-sub{font-size:10px;color:#8e8e93;margin-bottom:10px;}
+.pr-line{display:flex;justify-content:space-between;padding:3px 0;}
+.pr-line-l{font-size:11px;color:#8e8e93;}
+.pr-line-v{font-size:11px;font-weight:500;color:#1a1a1a;}
+.pr-line-v.neg{color:#c0392b;}
+.pr-line-v.pos{color:#1a7a3a;}
+.pr-footer{padding:12px 16px;background:#f5f5f7;border-top:0.5px solid rgba(0,0,0,0.06);}
+.pr-min-label{font-size:11px;color:#8e8e93;margin-bottom:2px;}
+.pr-min-val{font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.3px;}
+
+/* INVENTORY */
+.inv-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);}
+.inv-row:last-child{border-bottom:none;}
+.inv-name{font-size:14px;color:#1a1a1a;}
+.qty-ctrl{display:flex;align-items:center;gap:10px;}
+.qty-btn{width:30px;height:30px;border-radius:8px;border:none;background:#f2f2f7;color:#1a1a1a;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:300;}
+.qty-num{font-size:16px;font-weight:600;color:#1a1a1a;min-width:24px;text-align:center;}
+
+/* SETTINGS */
+.settings-room{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;}
+.settings-room-title{font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:12px;}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;}
+.toast{background:rgba(26,26,26,0.92);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:500;white-space:nowrap;backdrop-filter:blur(10px);}
+
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal{animation:slideUp 0.25s cubic-bezier(0.32,0.72,0,1);}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeIn 0.2s ease;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo}=React;
+
+// ── DATA ──────────────────────────────────────────────────────────────────
+const SOURCES=['booking_com','direct'];
+const SRC_L={booking_com:'Booking.com',direct:'Direct'};
+const SRC_CHIP={booking_com:'chip-blue',direct:'chip-black'};
+const STATUSES=['confirmed','checked_in','checked_out','cancelled','no_show'];
+const STAT_L={confirmed:'Confirmed',checked_in:'Checked in',checked_out:'Checked out',cancelled:'Cancelled',no_show:'No show'};
+const STAT_CHIP={confirmed:'chip-amber',checked_in:'chip-green',checked_out:'chip-gray',cancelled:'chip-red',no_show:'chip-red'};
+const DEP_METHODS=['bank','cash','card','paypal','booking_com'];
+const DEP_L={bank:'Bank transfer',cash:'Cash',card:'Card',paypal:'PayPal',booking_com:'Booking.com'};
+const REC_TYPES=['full','deposit','custom'];
+const REC_L={full:'Full receipt',deposit:'Deposit receipt',custom:'Custom amount'};
+
+const DEFAULT_PERIODS=[
+  {id:'p1',name:'Έως 20 Ιουνίου',from:'05-01',to:'06-20'},
+  {id:'p2',name:'21–30 Ιουνίου',from:'06-21',to:'06-30'},
+  {id:'p3',name:'1–10 Ιουλίου',from:'07-01',to:'07-10'},
+  {id:'p4',name:'11 Ιουλίου – 31 Αυγούστου',from:'07-11',to:'08-31'},
+  {id:'p5',name:'1–12 Σεπτεμβρίου',from:'09-01',to:'09-12'},
+  {id:'p6',name:'13 Σεπτεμβρίου – Τέλος',from:'09-13',to:'10-31'},
+];
+const DEFAULT_ROOMS=[
+  {id:1,name:'Room 1',type:'Double',capacity:2,default_rate:60,period_rates:{}},
+  {id:2,name:'Room 2',type:'Twin',capacity:2,default_rate:50,period_rates:{}},
+];
+const DEFAULT_INV=[
+  {id:1,name:'Sheets',qty:8},{id:2,name:'Undersheets',qty:8},
+  {id:3,name:'Pillowcases',qty:16},{id:4,name:'Pillow protectors',qty:8},
+  {id:5,name:'Pillows',qty:8},{id:6,name:'Blankets',qty:4},
+  {id:7,name:'Duvets',qty:4},{id:8,name:'Duvet covers',qty:8},
+  {id:9,name:'Bath towels',qty:12},{id:10,name:'Hand towels',qty:12},
+  {id:11,name:'Beach towels',qty:8},{id:12,name:'Bath mats',qty:4},
+];
+
+const DEFAULT_COMPETITORS=[];
+const DEFAULT_TAX={commission:15,vat:13,income_tax:22,env_fee:0.5};
+const PLATFORMS=['Booking.com','Airbnb','Other'];
+const PLATFORM_CHIP={'Booking.com':'chip-blue',Airbnb:'chip-red',Other:'chip-gray'};
+
+const LS={
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+};
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const todayStr=()=>new Date().toISOString().split('T')[0];
+const nights=(a,b)=>a&&b?Math.max(0,Math.round((new Date(b)-new Date(a))/86400000)):0;
+const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('el-GR',{day:'2-digit',month:'short'}):'—';
+const fmtDen=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'—';
+const fmt=(d,lang)=>lang==='el'?fmtD(d):fmtDen(d);
+
+function periodBreakdown(ci,co,room,periods){
+  if(!ci||!co)return[];
+  const rows=[];
+  const cur=new Date(ci+'T12:00'),end=new Date(co+'T12:00');
+  while(cur<end){
+    const md=cur.toISOString().split('T')[0].slice(5);
+    const period=periods.find(p=>md>=p.from&&md<=p.to);
+    const pid=period?.id||'default';
+    const pname=period?.name||'Default';
+    const rate=parseFloat(period?room.period_rates?.[period.id]||room.default_rate:room.default_rate||0);
+    if(rows.length&&rows[rows.length-1].pid===pid)rows[rows.length-1].nights++;
+    else rows.push({pid,name:pname,rate,nights:1});
+    cur.setDate(cur.getDate()+1);
+  }
+  return rows;
+}
+function isOverdue(b){return b.status==='checked_in'&&b.check_out<todayStr();}
+
+// ── SVG ICONS ─────────────────────────────────────────────────────────────
+const Icons={
+  home:<svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>,
+  list:<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>,
+  cal:<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+  more:<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg>,
+};
+
+// ── MORE SHEET ─────────────────────────────────────────────────────────────
+function MoreSheet({onSelect,onClose,lang}){
+  const items=[
+    {id:'pricing',label:lang==='el'?'Τιμολόγηση':'Pricing',sub:lang==='el'?'Σύγκριση τιμών':'Price comparison'},
+    {id:'inventory',label:lang==='el'?'Αποθήκη':'Stock',sub:lang==='el'?'Σεντόνια, πετσέτες…':'Sheets, towels…'},
+    {id:'settings',label:lang==='el'?'Ρυθμίσεις':'Settings',sub:lang==='el'?'Δωμάτια, περίοδοι & τιμές':'Rooms, periods & rates'},
+  ];
+  return(
+    <div className="modal-bg" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        {items.map(it=>(
+          <div key={it.id} onClick={()=>{onSelect(it.id);onClose();}} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 4px',borderBottom:'0.5px solid rgba(0,0,0,0.06)',cursor:'pointer'}}>
+            <div>
+              <div style={{fontSize:16,fontWeight:600,color:'#1a1a1a'}}>{it.label}</div>
+              <div style={{fontSize:12,color:'#8e8e93',marginTop:2}}>{it.sub}</div>
+            </div>
+            <span style={{color:'#c7c7cc',fontSize:18}}>›</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function Toast({msg}){
+  if(!msg)return null;
+  return <div className="toast-wrap"><div className="toast">{msg}</div></div>;
+}
+
+// ── APP ────────────────────────────────────────────────────────────────────
+function App(){
+  const [lang,setLang]=useState(LS.get('r_lang','el'));
+  const [tab,setTab]=useState('overview');
+  const [rooms,setRooms]=useState(()=>LS.get('r_rooms',DEFAULT_ROOMS));
+  const [bookings,setBookings]=useState(()=>LS.get('r_bookings',[]));
+  const [inventory,setInventory]=useState(()=>LS.get('r_inv',DEFAULT_INV));
+  const [competitors,setCompetitors]=useState(()=>LS.get('r_comp',DEFAULT_COMPETITORS));
+  const [periods,setPeriods]=useState(()=>LS.get('r_periods',DEFAULT_PERIODS));
+  const [tax,setTax]=useState(()=>LS.get('r_tax',DEFAULT_TAX));
+  const [toast,setToast]=useState('');
+  const [modal,setModal]=useState(null);
+  const [showMore,setShowMore]=useState(false);
+  const toastRef=useRef();
+
+  useEffect(()=>{LS.set('r_rooms',rooms);},[rooms]);
+  useEffect(()=>{LS.set('r_bookings',bookings);},[bookings]);
+  useEffect(()=>{LS.set('r_inv',inventory);},[inventory]);
+  useEffect(()=>{LS.set('r_comp',competitors);},[competitors]);
+  useEffect(()=>{LS.set('r_periods',periods);},[periods]);
+  useEffect(()=>{LS.set('r_tax',tax);},[tax]);
+  useEffect(()=>{LS.set('r_lang',lang);},[lang]);
+
+  const flash=m=>{setToast(m);clearTimeout(toastRef.current);toastRef.current=setTimeout(()=>setToast(''),2200);};
+
+  const saveBooking=b=>{
+    setBookings(prev=>{
+      const i=prev.findIndex(x=>x.id===b.id);
+      if(i>=0){const n=[...prev];n[i]=b;return n;}
+      return[b,...prev];
+    });
+  };
+
+  const pageTitles={overview:lang==='el'?'Δωμάτια':'Rooms',bookings:lang==='el'?'Κρατήσεις':'Bookings',calendar:lang==='el'?'Ημερολόγιο':'Calendar',pricing:lang==='el'?'Τιμολόγηση':'Pricing',inventory:lang==='el'?'Αποθήκη':'Stock',settings:lang==='el'?'Ρυθμίσεις':'Settings'};
+
+  const navTabs=[
+    {id:'overview',icon:Icons.home,label:lang==='el'?'Επισκόπηση':'Overview'},
+    {id:'bookings',icon:Icons.list,label:lang==='el'?'Κρατήσεις':'Bookings'},
+    {id:'calendar',icon:Icons.cal,label:lang==='el'?'Ημερολόγιο':'Calendar'},
+    {id:'more',icon:Icons.more,label:lang==='el'?'Περισσότερα':'More'},
+  ];
+
+  const showAdd=['overview','bookings'].includes(tab);
+
+  return(
+    <div className="app">
+      <Toast msg={toast}/>
+
+      {showMore&&<MoreSheet lang={lang} onSelect={t=>{setTab(t);}} onClose={()=>setShowMore(false)}/>}
+
+      {modal&&(
+        <div className="modal-bg" onClick={e=>{if(e.target===e.currentTarget)setModal(null);}}>
+          <div className="modal">
+            <div className="modal-handle"/>
+            {modal.type==='form'&&<BookingForm rooms={rooms} booking={modal.data} lang={lang} periods={periods} bookings={bookings} onSave={b=>{saveBooking(b);flash('✓ '+(b._isNew===false?(lang==='el'?'Ενημερώθηκε':'Updated'):(lang==='el'?'Αποθηκεύτηκε':'Saved')));setModal(null);}} onClose={()=>setModal(null)}/>}
+            {modal.type==='detail'&&<BookingDetail booking={modal.data} rooms={rooms} lang={lang}
+              onEdit={b=>setModal({type:'form',data:{...b,_isNew:false}})}
+              onDelete={id=>{setBookings(p=>p.filter(b=>b.id!==id));flash(lang==='el'?'Διαγράφηκε':'Deleted');setModal(null);}}
+              onStatus={(id,s)=>{setBookings(p=>p.map(b=>b.id===id?{...b,status:s}:b));flash('✓');setModal(null);}}
+              onClose={()=>setModal(null)}
+            />}
+          </div>
+        </div>
+      )}
+
+      <div className="hdr">
+        <div className="hdr-row">
+          <div className="page-title">{pageTitles[tab]||''}</div>
+          <div className="hdr-right">
+            {showAdd&&<button className="icon-btn add-btn" onClick={()=>setModal({type:'form',data:{_isNew:true}})}>+</button>}
+            <button className="lang-btn icon-btn" onClick={()=>setLang(l=>l==='el'?'en':'el')}>{lang==='el'?'EN':'ΕΛ'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="main">
+        {tab==='overview'&&<OverviewTab rooms={rooms} bookings={bookings} lang={lang} periods={periods} onBooking={d=>setModal({type:'detail',data:d})} onNew={rid=>setModal({type:'form',data:{_isNew:true,room_id:rid}})}/>}
+        {tab==='bookings'&&<BookingsTab bookings={bookings} rooms={rooms} lang={lang} onSelect={b=>setModal({type:'detail',data:b})} />}
+        {tab==='calendar'&&<CalendarTab bookings={bookings} rooms={rooms} lang={lang}/>}
+        {tab==='pricing'&&<PricingTab rooms={rooms} lang={lang} competitors={competitors} periods={periods} tax={tax} onGoSettings={()=>setTab('settings')}/>}
+        {tab==='inventory'&&<InventoryTab inventory={inventory} setInventory={setInventory} lang={lang}/>}
+        {tab==='settings'&&<SettingsTab rooms={rooms} setRooms={setRooms} bookings={bookings} setBookings={setBookings} lang={lang} flash={flash} competitors={competitors} setCompetitors={setCompetitors} periods={periods} setPeriods={setPeriods} tax={tax} setTax={setTax}/>}
+      </div>
+
+      <div className="bnav">
+        {navTabs.map(t=>(
+          <div key={t.id} className={`bnav-item${(tab===t.id||(t.id==='more'&&['pricing','inventory','settings'].includes(tab)))?' active':''}`}
+            onClick={()=>t.id==='more'?setShowMore(true):setTab(t.id)}>
+            <div className="bnav-icon">{t.icon}</div>
+            <div className="bnav-label">{t.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── OVERVIEW ───────────────────────────────────────────────────────────────
+function OverviewTab({rooms,bookings,lang,periods,onBooking,onNew}){
+  const t=todayStr();
+  const activeFor=rid=>bookings.find(b=>b.room_id==rid&&['confirmed','checked_in'].includes(b.status)&&b.check_in<=t&&b.check_out>t);
+  const nextFor=rid=>bookings.filter(b=>b.room_id==rid&&b.status==='confirmed'&&b.check_in>t).sort((a,b)=>a.check_in.localeCompare(b.check_in))[0];
+  const occ=rooms.filter(r=>activeFor(r.id)).length;
+  const arrivals=bookings.filter(b=>b.check_in===t&&['confirmed','checked_in'].includes(b.status)).length;
+  const departures=bookings.filter(b=>b.check_out===t&&b.status==='checked_in').length;
+  const year=new Date().getFullYear();
+  const [seasonStart,seasonEnd,seasonDays]=(()=>{
+    if(!periods||!periods.length)return[`${year}-05-01`,`${year}-10-31`,184];
+    const sorted=[...periods].sort((a,b)=>a.from.localeCompare(b.from));
+    const first=new Date(`${year}-${sorted[0].from}`);
+    const last=new Date(`${year}-${sorted[sorted.length-1].to}`);
+    const days=Math.max(1,Math.round((last-first)/86400000)+1);
+    return[`${year}-${sorted[0].from}`,`${year}-${sorted[sorted.length-1].to}`,days];
+  })();
+  const seasonBks=bookings.filter(b=>['confirmed','checked_in','checked_out'].includes(b.status)&&b.check_in>=seasonStart&&b.check_in<=seasonEnd);
+  const seasonRevenue=seasonBks.reduce((s,b)=>s+parseFloat(b.total||0),0);
+  const seasonNights=seasonBks.reduce((s,b)=>s+nights(b.check_in,b.check_out),0);
+  const totalRoomNights=rooms.length*seasonDays;
+  const occupancyPct=totalRoomNights>0?Math.round(seasonNights/totalRoomNights*100):0;
+  const next7=[];
+  for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()+i);const ds=d.toISOString().split('T')[0];const arr=bookings.filter(b=>b.check_in===ds&&['confirmed','checked_in'].includes(b.status));const dep=bookings.filter(b=>b.check_out===ds&&b.status==='checked_in');if(arr.length||dep.length)next7.push({ds,arr,dep});}
+  const conflicts=[];
+  for(let i=0;i<bookings.length;i++){for(let j=i+1;j<bookings.length;j++){const a=bookings[i],b=bookings[j];if(a.room_id==b.room_id&&['confirmed','checked_in'].includes(a.status)&&['confirmed','checked_in'].includes(b.status)&&a.check_in<b.check_out&&a.check_out>b.check_in){conflicts.push({a,b});}}}
+
+  return(
+    <div className="fade-in">
+      <div className="sec-label">{new Date().toLocaleDateString(lang==='el'?'el-GR':'en-GB',{weekday:'long',day:'numeric',month:'long'})}</div>
+      {conflicts.length>0&&(
+        <div style={{background:'#fff0ef',borderRadius:14,padding:'12px 14px',marginBottom:10,marginTop:8}}>
+          <div style={{fontSize:13,fontWeight:700,color:'#c0392b',marginBottom:4}}>⚠ {lang==='el'?'Διπλοκρατήσεις':'Double bookings detected'}</div>
+          {conflicts.map((c,i)=><div key={i} style={{fontSize:12,color:'#c0392b'}}>{c.a.guest_name} & {c.b.guest_name} — {rooms.find(r=>r.id==c.a.room_id)?.name}</div>)}
+        </div>
+      )}
+      <div className="stats" style={{marginTop:8}}>
+        {[{n:`${occ}/${rooms.length}`,l:lang==='el'?'Σήμερα':'Tonight'},{n:arrivals,l:lang==='el'?'Αφίξεις':'Arrivals'},{n:departures,l:lang==='el'?'Αναχωρήσεις':'Departures'}].map((s,i)=>(
+          <div key={i} className="stat"><div className="stat-n">{s.n}</div><div className="stat-l">{s.l}</div></div>
+        ))}
+      </div>
+      {rooms.map(room=>{
+        const active=activeFor(room.id);
+        const next=nextFor(room.id);
+        const overdue=active&&isOverdue(active);
+        const total=parseFloat(active?.total||0);
+        const dep=parseFloat(active?.deposit_amount||0);
+        const pending=total-dep;
+        const nl=active?nights(t,active.check_out):0;
+        const barColor=overdue?'#c0392b':active?'#1a1a1a':'#34c759';
+        return(
+          <div key={room.id} className="room-card" onClick={()=>active&&onBooking(active)} style={{cursor:active?'pointer':'default'}}>
+            <div className="room-card-bar" style={{background:barColor}}/>
+            <div className="room-card-inner">
+              <div className="room-top">
+                <div><div className="room-name">{room.name}</div><div className="room-sub">{room.type} · {room.capacity} {lang==='el'?'επισκέπτες':'guests'}</div></div>
+                <div className="chips">
+                  {active?(<><span className={`chip ${active.status==='checked_in'?'chip-green':'chip-amber'}`}>{active.status==='checked_in'?(lang==='el'?'Check-in':'Checked in'):(lang==='el'?'Επιβεβαιωμένο':'Confirmed')}</span><span className={`chip ${SRC_CHIP[active.source]||'chip-gray'}`}>{SRC_L[active.source]||active.source}</span></>):(<span className="chip chip-green">{lang==='el'?'Ελεύθερο':'Free'}</span>)}
+                </div>
+              </div>
+              {active?(<>
+                <div className="guest-box">
+                  <div className="guest-name">{active.guest_name}</div>
+                  <div className="guest-grid">
+                    <div><div className="gf-label">{lang==='el'?'Άφιξη':'Check-in'}</div><div className="gf-val">{fmt(active.check_in,lang)}</div></div>
+                    <div><div className="gf-label">{lang==='el'?'Αναχώρηση':'Check-out'}</div><div className="gf-val">{fmt(active.check_out,lang)}</div></div>
+                    <div><div className="gf-label">{lang==='el'?'Σύνολο':'Total'}</div><div className="gf-val money">€{total.toFixed(2)}</div></div>
+                    <div><div className="gf-label">{lang==='el'?'Υπόλοιπο':'Pending'}</div><div className={`gf-val ${pending>0?'warn':''}`}>€{Math.max(0,pending).toFixed(2)}</div></div>
+                  </div>
+                </div>
+                {overdue&&<div className="overdue-tag">⚠ {lang==='el'?'Εκπρόθεσμη αναχώρηση':'Overdue checkout'}</div>}
+                {!overdue&&active.status==='checked_in'&&<div style={{fontSize:12,color:'#8e8e93',marginTop:6}}>{nl} {lang==='el'?'νύχτες ακόμα':'nights remaining'}</div>}
+                {active.notes&&<div className="note-tag">"{active.notes}"</div>}
+              </>):(
+                <div className="free-row">
+                  <div className="free-next">{next?<>{lang==='el'?'Επόμενη: ':'Next: '}<span>{next.guest_name}</span> · {fmt(next.check_in,lang)}</>:<span style={{color:'#c7c7cc'}}>{lang==='el'?'Καμία κράτηση':'No upcoming bookings'}</span>}</div>
+                  <button className="btn btn-black btn-sm" onClick={e=>{e.stopPropagation();onNew(room.id);}}>+ {lang==='el'?'Κράτηση':'Book'}</button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      {next7.length>0&&(
+        <div style={{marginTop:4}}>
+          <div className="sec-label" style={{marginBottom:8}}>{lang==='el'?'Επόμενες 7 ημέρες':'Next 7 days'}</div>
+          <div className="card">
+            {next7.map(({ds,arr,dep})=>(
+              <div key={ds} style={{padding:'9px 0',borderBottom:'0.5px solid rgba(0,0,0,0.06)'}}>
+                <div style={{fontSize:12,fontWeight:600,color:'#1a1a1a',marginBottom:4}}>{fmt(ds,lang)}</div>
+                {arr.map(b=><div key={b.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:12,color:'#1a7a3a',marginBottom:2}}><span style={{fontSize:10,background:'#e8f8ed',color:'#1a7a3a',padding:'1px 6px',borderRadius:4,fontWeight:600}}>IN</span>{b.guest_name} · {rooms.find(r=>r.id==b.room_id)?.name}</div>)}
+                {dep.map(b=><div key={b.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:12,color:'#636366',marginBottom:2}}><span style={{fontSize:10,background:'#f2f2f7',color:'#636366',padding:'1px 6px',borderRadius:4,fontWeight:600}}>OUT</span>{b.guest_name} · {rooms.find(r=>r.id==b.room_id)?.name}</div>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div style={{marginTop:4}}>
+        <div className="sec-label" style={{marginBottom:8}}>{lang==='el'?'Σεζόν':'Season'} {year}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8}}>
+          {[{n:seasonBks.length===0?'—':`${occupancyPct}%`,l:lang==='el'?'Πληρότητα':'Occupancy'},{n:seasonBks.length,l:lang==='el'?'Κρατήσεις':'Bookings'},{n:`€${Math.round(seasonRevenue)}`,l:lang==='el'?'Έσοδα':'Revenue'}].map((s,i)=>(
+            <div key={i} className="stat"><div className="stat-n" style={{fontSize:18}}>{s.n}</div><div className="stat-l">{s.l}</div></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── BOOKINGS TAB ───────────────────────────────────────────────────────────
+function BookingsTab({bookings,rooms,lang,onSelect}){
+  const [q,setQ]=useState('');
+  const [fs,setFs]=useState('all');
+  const conflictIds=new Set();
+  bookings.forEach(a=>{
+    if(!['confirmed','checked_in'].includes(a.status))return;
+    if(bookings.some(b=>b.id!==a.id&&b.room_id==a.room_id&&['confirmed','checked_in'].includes(b.status)&&a.check_in<b.check_out&&a.check_out>b.check_in))conflictIds.add(a.id);
+  });
+  const filtered=bookings
+    .filter(b=>fs==='all'||b.status===fs)
+    .filter(b=>!q||b.guest_name?.toLowerCase().includes(q.toLowerCase())||b.guest_phone?.includes(q))
+    .sort((a,b)=>b.check_in.localeCompare(a.check_in));
+  const room=rid=>rooms.find(r=>r.id==rid);
+
+  return(
+    <div className="fade-in">
+      <div className="search-wrap">
+        <span className="search-icon">⌕</span>
+        <input className="input search-input" placeholder={lang==='el'?'Αναζήτηση επισκέπτη…':'Search guest…'} value={q} onChange={e=>setQ(e.target.value)}/>
+      </div>
+      <div className="filter-row">
+        {['all',...STATUSES].map(s=>(
+          <button key={s} className={`fpill ${fs===s?'fpill-active':'fpill-inactive'}`} onClick={()=>setFs(s)}>
+            {s==='all'?(lang==='el'?'Όλες':'All'):STAT_L[s]}
+          </button>
+        ))}
+      </div>
+      <div style={{display:'flex',justifyContent:'flex-end',marginBottom:8}}>
+        <button className="btn btn-light btn-sm" onClick={()=>{
+          const rows=[['Guest','Room','Check-in','Check-out','Nights','Total','Deposit','Pending','Source','Status'],...filtered.map(b=>{const r=rooms.find(x=>x.id==b.room_id);const n=nights(b.check_in,b.check_out);const total=parseFloat(b.total||0);const dep=parseFloat(b.deposit_amount||0);return[b.guest_name,r?.name||b.room_id,b.check_in,b.check_out,n,total.toFixed(2),dep.toFixed(2),(total-dep).toFixed(2),SRC_L[b.source]||b.source,STAT_L[b.status]||b.status];})];
+          const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+          const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download=`bookings-${new Date().getFullYear()}.csv`;a.click();
+        }}>⬇ CSV</button>
+      </div>
+      {filtered.length===0&&<div style={{textAlign:'center',padding:'40px 0',color:'#8e8e93',fontSize:14}}>{lang==='el'?'Δεν βρέθηκαν κρατήσεις':'No bookings found'}</div>}
+      {filtered.map(b=>{
+        const r=room(b.room_id);
+        const n=nights(b.check_in,b.check_out);
+        const total=parseFloat(b.total||0);
+        const pending=total-parseFloat(b.deposit_amount||0);
+        const overdue=isOverdue(b);
+        return(
+          <div key={b.id} className="bcard" onClick={()=>onSelect(b)}>
+            <div className="bcard-top">
+              <div>
+                <div className="bcard-name">{b.guest_name}</div>
+                <div className="bcard-meta">{r?.name} · {n} {lang==='el'?'νύχτες':'nights'} · {fmt(b.check_in,lang)} → {fmt(b.check_out,lang)}</div>
+              </div>
+              <div style={{display:'flex',flexDirection:'column',gap:4,alignItems:'flex-end'}}>
+                <span className={`chip ${STAT_CHIP[b.status]||'chip-gray'}`}>{STAT_L[b.status]||b.status}</span>
+                {overdue&&<span className="chip chip-red">{lang==='el'?'Εκπρόθεσμο':'Overdue'}</span>}
+                {conflictIds.has(b.id)&&<span className="chip chip-red">⚠ Double</span>}
+              </div>
+            </div>
+            <div className="bcard-bottom">
+              <div style={{display:'flex',alignItems:'center'}}>
+                <span className="bcard-total">€{total.toFixed(2)}</span>
+                {pending>0&&<span className="bcard-pending">· €{pending.toFixed(2)} {lang==='el'?'εκκρεμεί':'pending'}</span>}
+              </div>
+              <span className={`chip ${SRC_CHIP[b.source]||'chip-gray'}`}>{SRC_L[b.source]||b.source}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── BOOKING FORM ───────────────────────────────────────────────────────────
+function BookingForm({rooms,booking,lang,onSave,onClose,periods,bookings}){
+  const empty={room_id:rooms[0]?.id,guest_name:'',guest_email:'',guest_phone:'',guest_id_number:'',guest_nationality:'',source:'direct',check_in:'',check_out:'',rate_per_night:'',notes:'',deposit_amount:'',deposit_method:'bank',receipt_type:'full',receipt_amount:''};
+  const [f,setF]=useState({...empty,...booking});
+  const n=nights(f.check_in,f.check_out);
+  const total=parseFloat(f.rate_per_night||0)*n;
+  const pending=total-parseFloat(f.deposit_amount||0);
+  const set=k=>e=>setF(p=>({...p,[k]:e.target.value}));
+
+  // auto-suggest rate based on full stay period breakdown
+  const suggestedRate=useMemo(()=>{
+    if(!f.check_in||!f.check_out||!periods)return null;
+    const room=rooms.find(r=>r.id==f.room_id);
+    if(!room)return null;
+    const bd=periodBreakdown(f.check_in,f.check_out,room,periods);
+    if(!bd.length)return null;
+    const uniquePeriods=[...new Set(bd.map(x=>x.pid))];
+    if(uniquePeriods.length===1){return{rate:bd[0].rate,blended:false,periodName:bd[0].name};}
+    const totalN=bd.reduce((s,x)=>s+x.nights,0);
+    const blendedRate=Math.round(bd.reduce((s,x)=>s+x.rate*x.nights,0)/totalN);
+    return{rate:blendedRate,blended:true,periods:uniquePeriods.length};
+  },[f.room_id,f.check_in,f.check_out,periods,rooms]);
+
+  const save=()=>{
+    if(!f.guest_name.trim()||!f.check_in||!f.check_out){alert(lang==='el'?'Συμπληρώστε τα υποχρεωτικά πεδία':'Fill required fields');return;}
+    if(f.check_out<=f.check_in){alert(lang==='el'?'Η αναχώρηση πρέπει να είναι μετά την άφιξη':'Check-out must be after check-in');return;}
+    if(bookings){
+      const conflict=bookings.find(b=>b.id!==f.id&&b.room_id==f.room_id&&['confirmed','checked_in'].includes(b.status)&&b.check_in<f.check_out&&b.check_out>f.check_in);
+      if(conflict){alert((lang==='el'?'Διπλοκράτηση! Υπάρχει κράτηση για αυτό το δωμάτιο: ':'Double booking! Existing booking: ')+conflict.guest_name+' ('+conflict.check_in+' – '+conflict.check_out+')');return;}
+    }
+    onSave({...f,id:f.id||uid(),status:f.status||'confirmed',total:total.toFixed(2),_isNew:!f.id});
+  };
+
+  return(
+    <>
+      <div className="modal-title">{!f.id?(lang==='el'?'Νέα Κράτηση':'New Booking'):(lang==='el'?'Επεξεργασία':'Edit Booking')}</div>
+
+      <div className="field">
+        <label>{lang==='el'?'Δωμάτιο':'Room'}</label>
+        <select className="input" value={f.room_id} onChange={set('room_id')}>
+          {rooms.map(r=><option key={r.id} value={r.id}>{r.name} ({r.type})</option>)}
+        </select>
+      </div>
+      <div className="input-row">
+        <div className="field"><label>{lang==='el'?'Άφιξη':'Check-in'}</label><input type="date" className="input" value={f.check_in} onChange={set('check_in')}/></div>
+        <div className="field"><label>{lang==='el'?'Αναχώρηση':'Check-out'}</label><input type="date" className="input" value={f.check_out} onChange={set('check_out')}/></div>
+      </div>
+      {n>0&&<div style={{background:'#f5f5f7',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:13,color:'#636366'}}>{n} {lang==='el'?'νύχτες':'nights'}{total>0?` · €${total.toFixed(2)} total`:''}</div>}
+      <div className="input-row">
+        <div className="field">
+          <label>{lang==='el'?'Τιμή/νύχτα':'Rate/night'} (€)</label>
+          <input type="number" className="input" value={f.rate_per_night} onChange={set('rate_per_night')} inputMode="decimal" placeholder={suggestedRate?`Suggested: €${suggestedRate.rate}`:'0'}/>
+          {suggestedRate&&!f.rate_per_night&&<div style={{fontSize:11,color:'#3949ab',marginTop:3,cursor:'pointer'}} onClick={()=>setF(p=>({...p,rate_per_night:String(suggestedRate.rate)}))}>↑ {lang==='el'?'Χρήση':'Use'} €{suggestedRate.rate} {suggestedRate.blended?`(${lang==='el'?'μέσος όρος':'avg'} ${suggestedRate.periods} ${lang==='el'?'περιόδων':'periods'})`:`(${suggestedRate.periodName})`}</div>}
+        </div>
+        <div className="field"><label>{lang==='el'?'Πηγή':'Source'}</label><select className="input" value={f.source} onChange={set('source')}>{SOURCES.map(s=><option key={s} value={s}>{SRC_L[s]}</option>)}</select></div>
+      </div>
+
+      <div className="field"><label>{lang==='el'?'Όνομα Επισκέπτη':'Guest Name'} *</label><input className="input" value={f.guest_name} onChange={set('guest_name')} placeholder={lang==='el'?'Επώνυμο, Όνομα':'Lastname, Firstname'}/></div>
+      <div className="input-row">
+        <div className="field"><label>{lang==='el'?'Τηλέφωνο':'Phone'}</label><input className="input" value={f.guest_phone} onChange={set('guest_phone')} type="tel"/></div>
+        <div className="field"><label>Email</label><input className="input" value={f.guest_email} onChange={set('guest_email')} type="email"/></div>
+      </div>
+      <div className="input-row">
+        <div className="field"><label>{lang==='el'?'ΑΔΤ/Διαβ.':'ID/Passport'}</label><input className="input" value={f.guest_id_number} onChange={set('guest_id_number')}/></div>
+        <div className="field"><label>{lang==='el'?'Εθνικότητα':'Nationality'}</label><input className="input" value={f.guest_nationality} onChange={set('guest_nationality')}/></div>
+      </div>
+
+      <div className="divider"/>
+      <div className="sec-label">{lang==='el'?'Προκαταβολή':'Deposit'}</div>
+      <div className="input-row">
+        <div className="field"><label>{lang==='el'?'Ποσό':'Amount'} (€)</label><input type="number" className="input" value={f.deposit_amount} onChange={set('deposit_amount')} inputMode="decimal" placeholder="0"/></div>
+        <div className="field"><label>{lang==='el'?'Τρόπος':'Method'}</label><select className="input" value={f.deposit_method} onChange={set('deposit_method')}>{DEP_METHODS.map(m=><option key={m} value={m}>{DEP_L[m]}</option>)}</select></div>
+      </div>
+      {parseFloat(f.deposit_amount)>0&&n>0&&(
+        <div style={{background:'#f5f5f7',borderRadius:10,padding:'8px 12px',marginBottom:12}}>
+          <div className="frow"><span className="fl">{lang==='el'?'Προκαταβολή':'Deposit'}</span><span className="fv money">€{parseFloat(f.deposit_amount||0).toFixed(2)}</span></div>
+          <div className="frow"><span className="fl">{lang==='el'?'Υπόλοιπο':'Remaining'}</span><span className={`fv ${pending>0?'warn':''}`}>€{Math.max(0,pending).toFixed(2)}</span></div>
+        </div>
+      )}
+
+      <div className="divider"/>
+      <div className="field"><label>{lang==='el'?'Τύπος Απόδειξης':'Receipt Type'}</label><select className="input" value={f.receipt_type} onChange={set('receipt_type')}>{REC_TYPES.map(r=><option key={r} value={r}>{REC_L[r]}</option>)}</select></div>
+      {f.receipt_type==='custom'&&<div className="field"><label>{lang==='el'?'Ποσό Απόδειξης':'Receipt Amount'} (€)</label><input type="number" className="input" value={f.receipt_amount} onChange={set('receipt_amount')} inputMode="decimal"/></div>}
+      <div className="field"><label>{lang==='el'?'Σημειώσεις':'Notes'}</label><textarea className="input" rows={2} value={f.notes} onChange={set('notes')}/></div>
+
+      <div className="btn-row">
+        <button className="btn btn-light" style={{flex:1}} onClick={onClose}>{lang==='el'?'Ακύρωση':'Cancel'}</button>
+        <button className="btn btn-black" style={{flex:2}} onClick={save}>{lang==='el'?'Αποθήκευση':'Save'}</button>
+      </div>
+    </>
+  );
+}
+
+// ── BOOKING DETAIL ─────────────────────────────────────────────────────────
+function BookingDetail({booking:b,rooms,lang,onEdit,onDelete,onStatus,onClose}){
+  const room=rooms.find(r=>r.id==b.room_id);
+  const n=nights(b.check_in,b.check_out);
+  const total=parseFloat(b.total||0);
+  const dep=parseFloat(b.deposit_amount||0);
+  const pending=total-dep;
+  const overdue=isOverdue(b);
+  const [confirmDelete,setConfirmDelete]=useState(false);
+
+  return(
+    <>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:4}}>
+        <div style={{flex:1,marginRight:12}}>
+          <div className="modal-title" style={{marginBottom:2}}>{b.guest_name}</div>
+          <div style={{fontSize:13,color:'#8e8e93'}}>{room?.name} · {n} {lang==='el'?'νύχτες':'nights'}</div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:4,alignItems:'flex-end',flexShrink:0}}>
+          <span className={`chip ${STAT_CHIP[b.status]||'chip-gray'}`}>{STAT_L[b.status]||b.status}</span>
+          <span className={`chip ${SRC_CHIP[b.source]||'chip-gray'}`}>{SRC_L[b.source]||b.source}</span>
+        </div>
+      </div>
+      {overdue&&<div className="overdue-tag" style={{display:'block',marginBottom:10}}>⚠ {lang==='el'?'Εκπρόθεσμη αναχώρηση — έπρεπε να φύγει':'Overdue — should have left'} {fmt(b.check_out,lang)}</div>}
+
+      <div className="card-sm" style={{marginTop:12}}>
+        <div className="frow"><span className="fl">Check-in</span><span className="fv">{fmt(b.check_in,lang)}</span></div>
+        <div className="frow"><span className="fl">Check-out</span><span className="fv">{fmt(b.check_out,lang)}</span></div>
+        <div className="frow"><span className="fl">{lang==='el'?'Τιμή/νύχτα':'Rate/night'}</span><span className="fv">{parseFloat(b.rate_per_night||0)>0?`€${parseFloat(b.rate_per_night).toFixed(2)}`:'—'}</span></div>
+        <div className="frow"><span className="fl">{lang==='el'?'Σύνολο':'Total'}</span><span className="fv money">€{total.toFixed(2)}</span></div>
+      </div>
+
+      <div className="card-sm">
+        <div style={{fontSize:11,fontWeight:600,color:'#8e8e93',textTransform:'uppercase',letterSpacing:0.5,marginBottom:6}}>{lang==='el'?'Προκαταβολή':'Deposit'}</div>
+        <div className="frow"><span className="fl">{lang==='el'?'Καταβλήθηκε':'Paid'}</span><span className="fv money">€{dep.toFixed(2)}</span></div>
+        <div className="frow"><span className="fl">{lang==='el'?'Τρόπος':'Method'}</span><span className="fv">{DEP_L[b.deposit_method]||b.deposit_method||'—'}</span></div>
+        <div className="frow"><span className="fl">{lang==='el'?'Υπόλοιπο':'Pending'}</span><span className={`fv ${pending>0?'warn':''}`}>€{Math.max(0,pending).toFixed(2)}</span></div>
+        <div className="frow"><span className="fl">{lang==='el'?'Απόδειξη':'Receipt'}</span><span className="fv">{REC_L[b.receipt_type]||'—'}</span></div>
+      </div>
+
+      {(b.guest_phone||b.guest_email||b.guest_id_number||b.guest_nationality)&&(
+        <div className="card-sm">
+          <div style={{fontSize:11,fontWeight:600,color:'#8e8e93',textTransform:'uppercase',letterSpacing:0.5,marginBottom:6}}>{lang==='el'?'Επισκέπτης':'Guest'}</div>
+          {b.guest_phone&&<div className="frow"><span className="fl">{lang==='el'?'Τηλέφωνο':'Phone'}</span><span className="fv">{b.guest_phone}</span></div>}
+          {b.guest_email&&<div className="frow"><span className="fl">Email</span><span className="fv" style={{fontSize:12}}>{b.guest_email}</span></div>}
+          {b.guest_id_number&&<div className="frow"><span className="fl">ID</span><span className="fv">{b.guest_id_number}</span></div>}
+          {b.guest_nationality&&<div className="frow"><span className="fl">{lang==='el'?'Εθνικότητα':'Nationality'}</span><span className="fv">{b.guest_nationality}</span></div>}
+        </div>
+      )}
+      {b.notes&&<div className="note-tag">"{b.notes}"</div>}
+
+      <div style={{display:'flex',gap:6,marginTop:12,flexWrap:'wrap'}}>
+        {b.status==='confirmed'&&<button className="btn btn-green" style={{flex:1}} onClick={()=>onStatus(b.id,'checked_in')}>✓ Check in</button>}
+        {b.status==='checked_in'&&<button className="btn btn-light" style={{flex:1}} onClick={()=>onStatus(b.id,'checked_out')}>Check out</button>}
+        {['confirmed','checked_in'].includes(b.status)&&<button className="btn btn-red" style={{flex:1}} onClick={()=>onStatus(b.id,'cancelled')}>{lang==='el'?'Ακύρωση':'Cancel'}</button>}
+        {b.status==='confirmed'&&<button className="btn btn-red" style={{flex:1}} onClick={()=>onStatus(b.id,'no_show')}>No show</button>}
+      </div>
+      {confirmDelete?(
+        <div style={{background:'#fff0ef',borderRadius:12,padding:'12px 14px',marginTop:12}}>
+          <div style={{fontSize:13,color:'#c0392b',fontWeight:600,marginBottom:10}}>{lang==='el'?'Διαγραφή κράτησης;':'Delete this booking?'}</div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn btn-light btn-sm" style={{flex:1}} onClick={()=>setConfirmDelete(false)}>{lang==='el'?'Ακύρωση':'Cancel'}</button>
+            <button className="btn btn-red btn-sm" style={{flex:1}} onClick={()=>onDelete(b.id)}>{lang==='el'?'Διαγραφή':'Delete'}</button>
+          </div>
+        </div>
+      ):(
+        <div className="btn-row">
+          <button className="btn btn-light btn-sm" onClick={()=>setConfirmDelete(true)}>{lang==='el'?'Διαγραφή':'Delete'}</button>
+          <button className="btn btn-black btn-sm" style={{flex:1}} onClick={()=>onEdit(b)}>{lang==='el'?'Επεξεργασία':'Edit'}</button>
+          <button className="btn btn-light btn-sm" onClick={onClose}>{lang==='el'?'Κλείσιμο':'Close'}</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ── CALENDAR ───────────────────────────────────────────────────────────────
+function CalendarTab({bookings,rooms,lang}){
+  const [offset,setOffset]=useState(0);
+  const now=new Date();
+  const d=new Date(now.getFullYear(),now.getMonth()+offset,1);
+  const year=d.getFullYear(),month=d.getMonth();
+  const dim=new Date(year,month+1,0).getDate();
+  const firstDay=(new Date(year,month,1).getDay()+6)%7;
+  const today=todayStr();
+  const ROOM_COLORS=['#3949ab','#00897b','#c2185b','#f57c00'];
+
+  const bookingForDay=(ds,rid)=>bookings.find(b=>
+    b.room_id==rid&&['confirmed','checked_in'].includes(b.status)&&b.check_in<=ds&&b.check_out>ds
+  );
+
+  const pillStyle=(color,isBookingCom)=>isBookingCom
+    ?{background:color,color:'#fff',border:'none'}
+    :{background:'transparent',color,border:`1.5px solid ${color}`};
+
+  return(
+    <div className="fade-in">
+      <div className="cal-nav">
+        <button className="btn btn-light btn-sm" onClick={()=>setOffset(o=>o-1)}>‹</button>
+        <span style={{fontSize:16,fontWeight:700,color:'#1a1a1a'}}>{d.toLocaleDateString(lang==='el'?'el-GR':'en-GB',{month:'long',year:'numeric'})}</span>
+        <button className="btn btn-light btn-sm" onClick={()=>setOffset(o=>o+1)}>›</button>
+      </div>
+      <div className="card">
+        <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:2}}>
+          {(lang==='el'?['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ']:['Mo','Tu','We','Th','Fr','Sa','Su']).map(h=>(
+            <div key={h} style={{textAlign:'center',fontSize:9,fontWeight:600,color:'#8e8e93',padding:'3px 0',textTransform:'uppercase'}}>{h}</div>
+          ))}
+          {Array.from({length:firstDay}).map((_,i)=><div key={'e'+i}/>)}
+          {Array.from({length:dim},(_,i)=>{
+            const day=i+1;
+            const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            const isT=ds===today;
+            const isPast=ds<today;
+            return(
+              <div key={day} style={{display:'flex',flexDirection:'column',alignItems:'center',height:52,borderRadius:8,border:isT?'1.5px solid #1a1a1a':'none',overflow:'hidden'}}>
+                <div style={{fontSize:12,fontWeight:isT?700:500,color:isPast?'#c7c7cc':isT?'#1a1a1a':'#8e8e93',height:20,lineHeight:'20px',textAlign:'center',width:'100%',background:isT?'rgba(0,0,0,0.04)':'transparent'}}>
+                  {day}
+                </div>
+                <div style={{display:'grid',gridTemplateColumns:`repeat(${rooms.length},1fr)`,gap:1,width:'100%',flex:1,padding:'2px 1px 3px'}}>
+                  {rooms.map((room,ri)=>{
+                    const b=bookingForDay(ds,room.id);
+                    const color=ROOM_COLORS[ri];
+                    const isBC=b?.source==='booking_com';
+                    return b?(
+                      <div key={room.id} style={{display:'flex',alignItems:'center',justifyContent:'center',borderRadius:3,fontSize:9,fontWeight:700,...pillStyle(color,isBC)}}>
+                        {ri+1}
+                      </div>
+                    ):(
+                      <div key={room.id}/>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:12}}>
+          {rooms.map((r,i)=>(
+            <div key={r.id} style={{display:'flex',alignItems:'center',gap:6,fontSize:11,color:'#8e8e93'}}>
+              <span style={{fontSize:9,fontWeight:700,padding:'2px 7px',borderRadius:4,background:ROOM_COLORS[i],color:'#fff'}}>{i+1}</span>
+              {r.name} · {SRC_L['booking_com']}
+            </div>
+          ))}
+          {rooms.map((r,i)=>(
+            <div key={r.id+'d'} style={{display:'flex',alignItems:'center',gap:6,fontSize:11,color:'#8e8e93'}}>
+              <span style={{fontSize:9,fontWeight:700,padding:'2px 7px',borderRadius:4,border:`1.5px solid ${ROOM_COLORS[i]}`,color:ROOM_COLORS[i],background:'transparent'}}>{i+1}</span>
+              {r.name} · {SRC_L['direct']}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── PRICING ────────────────────────────────────────────────────────────────
+function buildCompUrl(c,ci,co){
+  if(!c.url)return'#';
+  // if dates are set and it's a known platform, try to append dates
+  if(ci&&co){
+    const url=c.url.trim();
+    if(c.platform==='Booking.com'&&!url.includes('checkin')){
+      const sep=url.includes('?')?'&':'?';
+      return`${url}${sep}checkin=${ci}&checkout=${co}`;
+    }
+    if(c.platform==='Airbnb'&&!url.includes('check_in')){
+      const sep=url.includes('?')?'&':'?';
+      return`${url}${sep}check_in=${ci}&check_out=${co}`;
+    }
+  }
+  return c.url.trim();
+}
+
+function PricingTab({rooms,lang,competitors,periods,tax,onGoSettings}){
+  const [room,setRoom]=useState(rooms[0]?.id);
+  const [ci,setCi]=useState('');
+  const [co,setCo]=useState('');
+  const [manual,setManual]=useState('');
+  const comm=tax?.commission??15;
+  const vat=tax?.vat??13;
+  const itax=tax?.income_tax??22;
+  const env=tax?.env_fee??0.5;
+  const r=rooms.find(x=>x.id==room)||rooms[0];
+  const n=nights(ci,co);
+  const bd=r&&n>0?periodBreakdown(ci,co,r,periods):[];
+  const autoTotal=bd.reduce((s,x)=>s+x.rate*x.nights,0);
+  const gross=parseFloat(manual)||autoTotal;
+
+  const commAmt=gross*comm/100;
+  const afterComm=gross-commAmt;
+  const envTotal=env*n;
+  const netBVat=afterComm/(1+vat/100);
+  const vatAmt=afterComm-netBVat;
+  const itaxAmt=netBVat*itax/100;
+  const bNet=netBVat-itaxAmt-envTotal;
+
+  const wiNetVat=gross/(1+vat/100);
+  const wiVat=gross-wiNetVat;
+  const wiItax=wiNetVat*itax/100;
+  const wiNet=wiNetVat-wiItax-envTotal;
+
+  const minWI=n>0?((bNet+envTotal)/(1-itax/100)*(1+vat/100)):0;
+
+  return(
+    <div className="fade-in">
+      <div className="card">
+        <div style={{display:'flex',gap:6,marginBottom:12,flexWrap:'wrap'}}>
+          {rooms.map(r=>(
+            <button key={r.id} className={`btn btn-sm ${room==r.id?'btn-black':'btn-light'}`} onClick={()=>setRoom(r.id)}>{r.name}</button>
+          ))}
+        </div>
+        <div className="input-row" style={{marginBottom:10}}>
+          <div className="field" style={{marginBottom:0}}><label>Check-in</label><input type="date" className="input" value={ci} onChange={e=>{setCi(e.target.value);if(e.target.value>=co){const d=new Date(e.target.value);d.setDate(d.getDate()+1);setCo(d.toISOString().split('T')[0]);}}}/></div>
+          <div className="field" style={{marginBottom:0}}><label>Check-out</label><input type="date" className="input" value={co} onChange={e=>setCo(e.target.value)}/></div>
+        </div>
+        <div className="field" style={{marginBottom:10}}><label>{lang==='el'?'Τιμή Booking.com (override)':'Booking.com price (override)'}</label><input type="number" className="input" value={manual} onChange={e=>setManual(e.target.value)} placeholder={autoTotal>0?`Auto: €${autoTotal.toFixed(2)}`:'€'} inputMode="decimal"/></div>
+        <div style={{fontSize:11,color:'#8e8e93',marginTop:4}}>{lang==='el'?'Παράμετροι στις':'Tax params in'} <span style={{color:'#3949ab',cursor:'pointer',textDecoration:'underline'}} onClick={onGoSettings}>{lang==='el'?'Ρυθμίσεις':'Settings'}</span> · {comm}% comm · VAT {vat}% · Tax {itax}% · €{env}/n</div>
+      </div>
+
+      {n>0&&gross>0&&(
+        <div className="pricing-result">
+          {bd.length>0&&!manual&&(
+            <div className="pr-header">
+              <div style={{fontSize:12,fontWeight:600,color:'#8e8e93',textTransform:'uppercase',letterSpacing:0.5,marginBottom:6}}>{lang==='el'?'Εποχιακή ανάλυση':'Seasonal breakdown'}</div>
+              {bd.map((x,i)=>(
+                <div key={i} className="pr-line"><span className="pr-line-l">{x.name} × {x.nights}n @ €{x.rate}</span><span className="pr-line-v">€{(x.rate*x.nights).toFixed(2)}</span></div>
+              ))}
+              <div className="pr-line" style={{marginTop:4,paddingTop:4,borderTop:'0.5px solid rgba(0,0,0,0.06)'}}><span style={{fontSize:12,fontWeight:600,color:'#1a1a1a'}}>{lang==='el'?'Σύνολο':'Total'} ({n}n)</span><span style={{fontSize:13,fontWeight:700,color:'#1a1a1a'}}>€{autoTotal.toFixed(2)}</span></div>
+            </div>
+          )}
+          <div className="pr-compare">
+            <div className="pr-col">
+              <div className="pr-col-label">Booking.com</div>
+              <div className="pr-net">€{bNet.toFixed(2)}</div>
+              <div className="pr-sub">{lang==='el'?'καθαρά':'net pocket'}</div>
+              <div className="pr-line"><span className="pr-line-l">Gross</span><span className="pr-line-v">€{gross.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">Commission</span><span className="pr-line-v neg">-€{commAmt.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">VAT</span><span className="pr-line-v neg">-€{vatAmt.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">{lang==='el'?'Φόρος εισοδήματος':'Income tax'}</span><span className="pr-line-v neg">-€{itaxAmt.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">Env. fee</span><span className="pr-line-v neg">-€{envTotal.toFixed(2)}</span></div>
+            </div>
+            <div className="pr-col">
+              <div className="pr-col-label">Walk-in</div>
+              <div className="pr-net better">€{wiNet.toFixed(2)}</div>
+              <div className="pr-sub">{lang==='el'?'καθαρά':'net pocket'}</div>
+              <div className="pr-line"><span className="pr-line-l">Gross</span><span className="pr-line-v">€{gross.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">Commission</span><span className="pr-line-v pos">€0</span></div>
+              <div className="pr-line"><span className="pr-line-l">VAT</span><span className="pr-line-v neg">-€{wiVat.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">{lang==='el'?'Φόρος εισοδήματος':'Income tax'}</span><span className="pr-line-v neg">-€{wiItax.toFixed(2)}</span></div>
+              <div className="pr-line"><span className="pr-line-l">Env. fee</span><span className="pr-line-v neg">-€{envTotal.toFixed(2)}</span></div>
+            </div>
+          </div>
+          <div className="pr-footer">
+            <div className="pr-min-label">{lang==='el'?'Ελάχιστη walk-in τιμή για ίδιο κέρδος:':'Min. walk-in for same profit:'}</div>
+            <div className="pr-min-val">€{minWI.toFixed(2)} <span style={{fontSize:13,fontWeight:500,color:'#8e8e93'}}>({n>0?'€'+(minWI/n).toFixed(2)+'/n':''})</span></div>
+            <div style={{marginTop:6,fontSize:12,color:'#1a7a3a',fontWeight:500}}>+€{(wiNet-bNet).toFixed(2)} {lang==='el'?'παραπάνω vs Booking.com':'more vs Booking.com'}</div>
+          </div>
+        </div>
+      )}
+      {(n===0||gross===0)&&<div style={{textAlign:'center',padding:'30px 0',color:'#8e8e93',fontSize:14}}>{lang==='el'?'Επιλέξτε δωμάτιο και ημερομηνίες':'Select room and dates to calculate'}</div>}
+
+      {competitors.length>0&&(
+        <div style={{marginTop:16}}>
+          <div className="sec-label" style={{marginBottom:8}}>{lang==='el'?'Ανταγωνιστές':'Competitors'}</div>
+          <div className="card">
+            {competitors.map((c,i)=>{
+              const url=buildCompUrl(c,ci,co);
+              return(
+                <div key={c.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 0',borderBottom:i<competitors.length-1?'0.5px solid rgba(0,0,0,0.06)':'none'}}>
+                  <div>
+                    <div style={{fontSize:14,fontWeight:600,color:'#1a1a1a'}}>{c.name}</div>
+                    <span className={`chip ${PLATFORM_CHIP[c.platform]||'chip-gray'}`} style={{marginTop:3}}>{c.platform}</span>
+                  </div>
+                  <a href={url} target="_blank" rel="noopener noreferrer" style={{background:'#1a1a1a',color:'#fff',padding:'8px 14px',borderRadius:10,fontSize:13,fontWeight:600,textDecoration:'none',whiteSpace:'nowrap',flexShrink:0}}>
+                    {lang==='el'?'Άνοιγμα':'Open'} ↗
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+          {(ci&&co)&&<div style={{fontSize:11,color:'#8e8e93',textAlign:'center',marginTop:6}}>{lang==='el'?'Οι ημερομηνίες εφαρμόζονται αυτόματα':'Dates are pre-filled automatically'}</div>}
+        </div>
+      )}
+
+      {competitors.length===0&&(
+        <div style={{marginTop:16,background:'#f5f5f7',borderRadius:14,padding:'14px 16px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div style={{fontSize:13,color:'#8e8e93'}}>{lang==='el'?'Δεν έχετε ανταγωνιστές':'No competitors added yet'}</div>
+          <div style={{fontSize:12,color:'#8e8e93'}}>{lang==='el'?'Προσθέστε στις Ρυθμίσεις':'Add in Settings'}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── INVENTORY ──────────────────────────────────────────────────────────────
+function InventoryTab({inventory,setInventory,lang}){
+  const [editing,setEditing]=useState(false);
+  const [newName,setNewName]=useState('');
+  const adj=(id,d)=>setInventory(p=>p.map(i=>i.id===id?{...i,qty:Math.max(0,i.qty+d)}:i));
+  const add=()=>{if(!newName.trim())return;setInventory(p=>[...p,{id:Date.now(),name:newName.trim(),qty:0}]);setNewName('');};
+  const remove=id=>setInventory(p=>p.filter(i=>i.id!==id));
+
+  return(
+    <div className="fade-in">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+        <div className="sec-label">{lang==='el'?'Σύνολο Αποθήκης':'Total Stock'}</div>
+        <button className="btn btn-light btn-sm" onClick={()=>setEditing(e=>!e)}>{editing?(lang==='el'?'Τέλος':'Done'):(lang==='el'?'Επεξεργασία':'Edit')}</button>
+      </div>
+      <div className="card">
+        {inventory.map(item=>(
+          <div key={item.id} className="inv-row">
+            <span className="inv-name">{item.name}</span>
+            <div className="qty-ctrl">
+              {editing&&<button style={{width:28,height:28,borderRadius:8,border:'none',background:'#fff0ef',color:'#c0392b',fontSize:14,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} onClick={()=>remove(item.id)}>✕</button>}
+              <button className="qty-btn" onClick={()=>adj(item.id,-1)}>−</button>
+              <span className="qty-num">{item.qty}</span>
+              <button className="qty-btn" onClick={()=>adj(item.id,1)}>+</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'flex',gap:8,marginTop:4}}>
+        <input className="input" style={{flex:1}} placeholder={lang==='el'?'Νέο είδος…':'New item…'} value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()}/>
+        <button className="btn btn-black" onClick={add}>+</button>
+      </div>
+    </div>
+  );
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+function SettingsTab({rooms,setRooms,bookings,setBookings,lang,flash,competitors,setCompetitors,periods,setPeriods,tax,setTax}){
+  const TYPES=['Single','Double','Twin','Triple','Suite'];
+  const upd=(id,k,v)=>setRooms(p=>p.map(r=>r.id===id?{...r,[k]:v}:r));
+  const updPeriodRate=(rid,pid,v)=>setRooms(p=>p.map(r=>r.id===rid?{...r,period_rates:{...r.period_rates,[pid]:parseFloat(v)||0}}:r));
+  const updDefault=(rid,v)=>setRooms(p=>p.map(r=>r.id===rid?{...r,default_rate:parseFloat(v)||0}:r));
+  const addRoom=()=>{
+    if(rooms.length>=4){flash('Max 4 rooms');return;}
+    const newId=Math.max(0,...rooms.map(r=>r.id))+1;
+    setRooms(p=>[...p,{id:newId,name:`Room ${newId}`,type:'Double',capacity:2,default_rate:60,period_rates:{}}]);
+  };
+  const removeRoom=id=>{
+    if(rooms.length<=1){flash(lang==='el'?'Ελάχιστο 1 δωμάτιο':'Min 1 room');return;}
+    const hasBookings=bookings.some(b=>b.room_id==id&&['confirmed','checked_in'].includes(b.status));
+    if(hasBookings){flash(lang==='el'?'Υπάρχουν ενεργές κρατήσεις':'Has active bookings');return;}
+    setRooms(p=>p.filter(r=>r.id!==id));
+    setBookings(p=>p.filter(b=>b.room_id!=id));
+  };
+
+  return(
+    <div className="fade-in">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+        <div className="sec-label">{lang==='el'?'Δωμάτια':'Rooms'} ({rooms.length}/4)</div>
+        {rooms.length<4&&<button className="btn btn-black btn-sm" onClick={addRoom}>+ {lang==='el'?'Δωμάτιο':'Room'}</button>}
+      </div>
+
+      {rooms.map(room=>(
+        <div key={room.id} className="settings-room">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+            <div className="settings-room-title">{room.name}</div>
+            <button className="btn btn-red btn-sm" onClick={()=>removeRoom(room.id)}>{lang==='el'?'Αφαίρεση':'Remove'}</button>
+          </div>
+          <div className="input-row">
+            <div className="field"><label>{lang==='el'?'Όνομα':'Name'}</label><input className="input" value={room.name} onChange={e=>upd(room.id,'name',e.target.value)}/></div>
+            <div className="field"><label>{lang==='el'?'Τύπος':'Type'}</label><select className="input" value={room.type} onChange={e=>upd(room.id,'type',e.target.value)}>{TYPES.map(t=><option key={t} value={t}>{t}</option>)}</select></div>
+          </div>
+          <div className="field"><label>{lang==='el'?'Χωρητικότητα':'Capacity'}</label><input type="number" className="input" value={room.capacity} onChange={e=>upd(room.id,'capacity',parseInt(e.target.value)||1)} min={1} max={6}/></div>
+          <div className="divider"/>
+          <div className="sec-label">{lang==='el'?'Τιμές ανά περίοδο (€/νύχτα)':'Rates per period (€/night)'}</div>
+          <div className="field">
+            <label>{lang==='el'?'Προεπιλεγμένη τιμή (εκτός περιόδων)':'Default rate (outside periods)'}</label>
+            <input type="number" className="input" value={room.default_rate||''} onChange={e=>updDefault(room.id,e.target.value)} inputMode="decimal" placeholder="0"/>
+          </div>
+          {periods.map(p=>(
+            <div key={p.id} className="field" style={{marginBottom:8}}>
+              <label>{p.name} <span style={{fontWeight:400,textTransform:'none',letterSpacing:0,color:'#c7c7cc'}}>({p.from} – {p.to})</span></label>
+              <input type="number" className="input" value={room.period_rates?.[p.id]||''} onChange={e=>updPeriodRate(room.id,p.id,e.target.value)} inputMode="decimal" placeholder={`Default: €${room.default_rate||0}`}/>
+            </div>
+          ))}
+        </div>
+      ))}
+
+      <div style={{marginTop:14}}>
+        <div className="sec-label" style={{marginBottom:8}}>{lang==='el'?'Παράμετροι Φορολογίας':'Tax Parameters'}</div>
+        <div className="card">
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            <div className="field" style={{marginBottom:0}}>
+              <label>Commission %</label>
+              <input type="number" className="input" value={tax?.commission??15} onChange={e=>setTax(p=>({...p,commission:parseFloat(e.target.value)||0}))} inputMode="decimal"/>
+            </div>
+            <div className="field" style={{marginBottom:0}}>
+              <label>VAT %</label>
+              <input type="number" className="input" value={tax?.vat??13} onChange={e=>setTax(p=>({...p,vat:parseFloat(e.target.value)||0}))} inputMode="decimal"/>
+            </div>
+            <div className="field" style={{marginBottom:0}}>
+              <label>{lang==='el'?'Φόρος εισοδήματος':'Income tax'} %</label>
+              <input type="number" className="input" value={tax?.income_tax??22} onChange={e=>setTax(p=>({...p,income_tax:parseFloat(e.target.value)||0}))} inputMode="decimal"/>
+            </div>
+            <div className="field" style={{marginBottom:0}}>
+              <label>{lang==='el'?'Περιβαλλοντικό/νύχτα':'Env. fee/night'} €</label>
+              <input type="number" className="input" value={tax?.env_fee??0.5} onChange={e=>setTax(p=>({...p,env_fee:parseFloat(e.target.value)||0}))} inputMode="decimal"/>
+            </div>
+          </div>
+          <div style={{fontSize:11,color:'#8e8e93',marginTop:10}}>{lang==='el'?'Χρησιμοποιούνται στον υπολογισμό τιμολόγησης':'Used in the pricing calculator'}</div>
+        </div>
+      </div>
+
+      <PeriodsManager periods={periods} setPeriods={setPeriods} lang={lang} flash={flash}/>
+
+      <CompetitorsManager competitors={competitors} setCompetitors={setCompetitors} lang={lang}/>
+    </div>
+  );
+}
+
+function PeriodsManager({periods,setPeriods,lang,flash}){
+  const [adding,setAdding]=useState(false);
+  const empty={id:'',name:'',from:'',to:''};
+  const [form,setForm]=useState({...empty});
+  const set=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
+
+  const startAdd=()=>{setForm({...empty});setAdding(true);};
+  const startEdit=p=>{setForm({...p});setAdding(true);};
+
+  const save=()=>{
+    if(!form.name.trim()||!form.from||!form.to){alert(lang==='el'?'Συμπληρώστε όλα τα πεδία':'Fill all fields');return;}
+    const entry={...form,id:form.id||uid()};
+    setPeriods(p=>{
+      const i=p.findIndex(x=>x.id===entry.id);
+      const sorted=(arr)=>[...arr].sort((a,b)=>a.from.localeCompare(b.from));
+      if(i>=0){const n=[...p];n[i]=entry;return sorted(n);}
+      return sorted([...p,entry]);
+    });
+    setAdding(false);
+  };
+
+  const [confirmId,setConfirmId]=useState(null);
+  const remove=id=>{setPeriods(p=>p.filter(x=>x.id!==id));setConfirmId(null);};
+  const [confirmReset,setConfirmReset]=useState(false);
+  const reset=()=>{setPeriods(DEFAULT_PERIODS);flash&&flash(lang==='el'?'Επαναφορά':'Reset');setConfirmReset(false);};
+
+  return(
+    <div style={{marginTop:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+        <div className="sec-label">{lang==='el'?'Περίοδοι Τιμολόγησης':'Pricing Periods'}</div>
+        <div style={{display:'flex',gap:6}}>
+          {!adding&&(confirmReset?(
+            <div style={{display:'flex',gap:6,alignItems:'center'}}>
+              <span style={{fontSize:11,color:'#c0392b'}}>{lang==='el'?'Επαναφορά;':'Reset?'}</span>
+              <button className="btn btn-light btn-sm" onClick={()=>setConfirmReset(false)}>{lang==='el'?'Όχι':'No'}</button>
+              <button className="btn btn-red btn-sm" onClick={reset}>{lang==='el'?'Ναι':'Yes'}</button>
+            </div>
+          ):(
+            <button className="btn btn-light btn-sm" onClick={()=>setConfirmReset(true)}>{lang==='el'?'Επαναφορά':'Reset'}</button>
+          ))}
+          {!adding&&<button className="btn btn-black btn-sm" onClick={startAdd}>+</button>}
+        </div>
+      </div>
+
+      {adding&&(
+        <div className="card" style={{marginBottom:10}}>
+          <div className="field"><label>{lang==='el'?'Όνομα':'Name'}</label><input className="input" value={form.name} onChange={set('name')} placeholder={lang==='el'?'π.χ. Έως 15 Ιουλίου':'e.g. Until 15 July'}/></div>
+          <div className="input-row">
+            <div className="field"><label>{lang==='el'?'Από (ΜΜ-ΗΗ)':'From (MM-DD)'}</label><input className="input" value={form.from} onChange={set('from')} placeholder="07-01" maxLength={5}/></div>
+            <div className="field"><label>{lang==='el'?'Έως (ΜΜ-ΗΗ)':'To (MM-DD)'}</label><input className="input" value={form.to} onChange={set('to')} placeholder="07-15" maxLength={5}/></div>
+          </div>
+          <div className="btn-row">
+            <button className="btn btn-light" style={{flex:1}} onClick={()=>setAdding(false)}>{lang==='el'?'Ακύρωση':'Cancel'}</button>
+            <button className="btn btn-black" style={{flex:2}} onClick={save}>{lang==='el'?'Αποθήκευση':'Save'}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        {periods.map((p,i)=>(
+          <div key={p.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 0',borderBottom:i<periods.length-1?'0.5px solid rgba(0,0,0,0.06)':'none'}}>
+            <div>
+              <div style={{fontSize:14,fontWeight:600,color:'#1a1a1a'}}>{p.name}</div>
+              <div style={{fontSize:11,color:'#8e8e93',marginTop:1,fontVariantNumeric:'tabular-nums'}}>{p.from} – {p.to}</div>
+            </div>
+            <div style={{display:'flex',gap:6,flexShrink:0,alignItems:'center'}}>
+              {confirmId===p.id?(
+                <>
+                  <span style={{fontSize:11,color:'#c0392b'}}>{lang==='el'?'Σίγουρα;':'Sure?'}</span>
+                  <button className="btn btn-light btn-sm" onClick={()=>setConfirmId(null)}>{lang==='el'?'Όχι':'No'}</button>
+                  <button className="btn btn-red btn-sm" onClick={()=>remove(p.id)}>{lang==='el'?'Ναι':'Yes'}</button>
+                </>
+              ):(
+                <>
+                  <button className="btn btn-light btn-sm" onClick={()=>startEdit(p)}>{lang==='el'?'Επεξ.':'Edit'}</button>
+                  <button className="btn btn-red btn-sm" onClick={()=>setConfirmId(p.id)}>✕</button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CompetitorsManager({competitors,setCompetitors,lang}){
+  const [adding,setAdding]=useState(false);
+  const empty={id:'',name:'',platform:'Booking.com',url:''};
+  const [form,setForm]=useState({...empty});
+  const set=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
+
+  const startAdd=()=>{setForm({...empty});setAdding(true);};
+  const startEdit=c=>{setForm({...c});setAdding(true);};
+
+  const save=()=>{
+    if(!form.name.trim()||!form.url.trim()){alert(lang==='el'?'Συμπληρώστε όνομα και URL':'Fill name and URL');return;}
+    const entry={...form,id:form.id||uid()};
+    setCompetitors(p=>{
+      const i=p.findIndex(x=>x.id===entry.id);
+      if(i>=0){const n=[...p];n[i]=entry;return n;}
+      return[...p,entry];
+    });
+    setAdding(false);
+  };
+
+  const remove=id=>setCompetitors(p=>p.filter(x=>x.id!==id));
+
+  return(
+    <div style={{marginTop:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+        <div className="sec-label">{lang==='el'?'Ανταγωνιστές':'Competitors'}</div>
+        {!adding&&<button className="btn btn-black btn-sm" onClick={startAdd}>+ {lang==='el'?'Προσθήκη':'Add'}</button>}
+      </div>
+
+      {adding&&(
+        <div className="card" style={{marginBottom:10}}>
+          <div className="field"><label>{lang==='el'?'Όνομα':'Name'}</label><input className="input" value={form.name} onChange={set('name')} placeholder={lang==='el'?'π.χ. Maria\'s Studios':'e.g. Maria\'s Studios'}/></div>
+          <div className="field"><label>{lang==='el'?'Πλατφόρμα':'Platform'}</label>
+            <select className="input" value={form.platform} onChange={set('platform')}>
+              {PLATFORMS.map(p=><option key={p} value={p}>{p}</option>)}
+            </select>
+          </div>
+          <div className="field"><label>URL</label><input className="input" value={form.url} onChange={set('url')} placeholder="https://www.booking.com/hotel/..." type="url"/></div>
+          <div className="btn-row">
+            <button className="btn btn-light" style={{flex:1}} onClick={()=>setAdding(false)}>{lang==='el'?'Ακύρωση':'Cancel'}</button>
+            <button className="btn btn-black" style={{flex:2}} onClick={save}>{lang==='el'?'Αποθήκευση':'Save'}</button>
+          </div>
+        </div>
+      )}
+
+      {competitors.length===0&&!adding&&(
+        <div style={{background:'#f5f5f7',borderRadius:14,padding:'14px 16px',fontSize:13,color:'#8e8e93',textAlign:'center'}}>
+          {lang==='el'?'Δεν έχουν προστεθεί ανταγωνιστές ακόμα':'No competitors added yet'}
+        </div>
+      )}
+
+      {competitors.length>0&&(
+        <div className="card">
+          {competitors.map((c,i)=>(
+            <div key={c.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 0',borderBottom:i<competitors.length-1?'0.5px solid rgba(0,0,0,0.06)':'none'}}>
+              <div style={{flex:1,minWidth:0,marginRight:8}}>
+                <div style={{fontSize:14,fontWeight:600,color:'#1a1a1a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.name}</div>
+                <span className={`chip ${PLATFORM_CHIP[c.platform]||'chip-gray'}`} style={{marginTop:3,display:'inline-flex'}}>{c.platform}</span>
+              </div>
+              <div style={{display:'flex',gap:6,flexShrink:0}}>
+                <button className="btn btn-light btn-sm" onClick={()=>startEdit(c)}>{lang==='el'?'Επεξ.':'Edit'}</button>
+                <button className="btn btn-red btn-sm" onClick={()=>remove(c.id)}>✕</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
